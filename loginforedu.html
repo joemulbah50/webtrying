@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple login and photo upload website.">
+  <title>Member Portal | Login & Photo Upload</title>
+  <style>
+    :root {
+      --navy: #14243a;
+      --blue: #2457a6;
+      --blue-dark: #19427f;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --surface: #ffffff;
+      --page: #f3f6fb;
+      --success: #147a4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 16px;
+      display: grid; place-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #eaf0fa, var(--page));
+    }
+    .shell { width: min(100%, 480px); }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .brand-mark {
+      width: 54px; height: 54px; margin: 0 auto 12px;
+      display: grid; place-items: center; border-radius: 16px;
+      color: white; background: var(--navy); font-size: 25px; font-weight: 700;
+    }
+    .brand h1 { margin: 0; font-size: 25px; color: var(--navy); }
+    .brand p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid #e4eaf2;
+      border-radius: 18px; padding: 30px;
+      box-shadow: 0 16px 45px rgba(20, 36, 58, .09);
+    }
+    h2 { margin: 0 0 8px; font-size: 21px; }
+    .intro { margin: 0 0 24px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    label { display: block; margin: 17px 0 7px; font-size: 13px; font-weight: 700; }
+    input[type="email"], input[type="password"], input[type="text"] {
+      width: 100%; min-height: 46px; padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 9px;
+      background: #fff; color: var(--ink); font-size: 15px;
+    }
+    input:focus, button:focus-visible, .upload-area:focus-within {
+      outline: 3px solid rgba(36, 87, 166, .2); border-color: var(--blue);
+    }
+    button {
+      width: 100%; min-height: 46px; margin-top: 22px;
+      border: 0; border-radius: 9px; background: var(--blue);
+      color: white; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: var(--blue-dark); }
+    .secondary {
+      margin-top: 10px; color: var(--blue); background: #edf3fc;
+    }
+    .secondary:hover { background: #e0eafb; }
+    .hint { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .message { min-height: 18px; margin-top: 12px; font-size: 13px; color: #b42318; }
+    .hidden { display: none !important; }
+    .upload-area {
+      margin-top: 18px; padding: 25px 16px; text-align: center;
+      border: 2px dashed #b8c8df; border-radius: 13px;
+      background: #f8faff; cursor: pointer;
+    }
+    .upload-area .camera { font-size: 31px; margin-bottom: 8px; }
+    .upload-area strong { display: block; font-size: 14px; }
+    .upload-area span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    #photoInput { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .preview-wrap { margin-top: 18px; }
+    #preview { display: block; max-width: 100%; max-height: 320px; margin: 0 auto; border-radius: 10px; }
+    .file-name { margin: 9px 0 0; text-align: center; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .footer { margin-top: 18px; text-align: center; color: #7a8798; font-size: 12px; }
+    @media (max-width: 420px) { .card { padding: 23px 19px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <h1>Member Portal</h1>
+      <p>Sign in to access your photo upload area</p>
+    </header>
+
+    <section class="card" aria-labelledby="loginTitle" id="loginPanel">
+      <h2 id="loginTitle">Welcome back</h2>
+      <p class="intro">Enter your email and password to continue.</p>
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+        <button type="submit">Sign in</button>
+        <div class="message" id="loginMessage" role="alert"></div>
+      </form>
+      <p class="hint">Demo only: this sample checks that the fields are filled in. It does not verify an account or securely authenticate users.</p>
+    </section>
+
+    <section class="card hidden" aria-labelledby="uploadTitle" id="uploadPanel">
+      <h2 id="uploadTitle">Upload your photo</h2>
+      <p class="intro">Choose an image from your device. You can preview it before submitting it to a server.</p>
+      <label for="photoInput">Select a photo</label>
+      <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+      <label class="upload-area" for="photoInput">
+        <div class="camera" aria-hidden="true">📷</div>
+        <strong>Choose an image</strong>
+        <span>JPG, PNG, or WebP · Maximum 5 MB</span>
+      </label>
+      <div class="preview-wrap hidden" id="previewWrap">
+        <img id="preview" alt="Preview of the selected photo">
+        <p class="file-name" id="fileName"></p>
+      </div>
+      <div class="message" id="uploadMessage" role="status"></div>
+      <button type="button" id="uploadButton">Upload photo</button>
+      <button type="button" class="secondary" id="logoutButton">Sign out</button>
+      <p class="hint">This demo only previews the selected image in your browser. The Upload button does not send or save the file.</p>
+    </section>
+    <footer class="footer">© <span id="year"></span> Member Portal</footer>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginPanel = document.getElementById('loginPanel');
+    const uploadPanel = document.getElementById('uploadPanel');
+    const loginMessage = document.getElementById('loginMessage');
+    const photoInput = document.getElementById('photoInput');
+    const preview = document.getElementById('preview');
+    const previewWrap = document.getElementById('previewWrap');
+    const uploadMessage = document.getElementById('uploadMessage');
+    let previewUrl = null;
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Front-end demonstration only. Replace this with server-side authentication.
+    loginForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!loginForm.reportValidity()) return;
+      loginMessage.textContent = '';
+      loginPanel.classList.add('hidden');
+      uploadPanel.classList.remove('hidden');
+    });
+
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+      uploadMessage.textContent = '';
+      if (!file) return;
+
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        photoInput.value = '';
+        previewWrap.classList.add('hidden');
+        uploadMessage.textContent = 'Please choose a JPG, PNG, or WebP image.';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        photoInput.value = '';
+        previewWrap.classList.add('hidden');
+        uploadMessage.textContent = 'The image must be 5 MB or smaller.';
+        return;
+      }
+
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      document.getElementById('fileName').textContent = file.name;
+      previewWrap.classList.remove('hidden');
+    });
+
+    document.getElementById('uploadButton').addEventListener('click', () => {
+      if (!photoInput.files || !photoInput.files[0]) {
+        uploadMessage.textContent = 'Please select a photo first.';
+        return;
+      }
+      uploadMessage.textContent = 'Preview ready. Connect a secure backend to save this photo.';
+      uploadMessage.style.color = '#147a4b';
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', () => {
+      loginForm.reset();
+      photoInput.value = '';
+      preview.removeAttribute('src');
+      previewWrap.classList.add('hidden');
+      uploadMessage.textContent = '';
+      uploadMessage.style.color = '';
+      loginPanel.classList.remove('hidden');
+      uploadPanel.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
